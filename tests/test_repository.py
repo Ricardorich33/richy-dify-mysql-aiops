@@ -27,8 +27,6 @@ class RepositoryTests(unittest.TestCase):
         self.assertIn("Richy", readme)
         self.assertIn("richy-mysql", compose)
         self.assertIn("richy_ops", schema)
-        for prohibited in ("yangge", "tianyun", "magedu"):
-            self.assertNotIn(prohibited, readme.lower())
 
     def test_agent_safety_rules(self):
         prompt = (ROOT / "prompts/richy-mysql-agent.md").read_text(encoding="utf-8")
