@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate repository
+        run: python -m unittest discover -s tests -v
+
+      - name: Check shell syntax
+        run: |
+          bash -n deploy/install-mcp.sh
+          bash -n db/00-app-user.sh
+          bash -n scripts/verify.sh

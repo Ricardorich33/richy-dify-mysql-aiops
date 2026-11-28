@@ -1,0 +1,23 @@
+[Unit]
+Description=Richy MySQL MCP Server (SSE)
+Documentation=https://github.com/Ricardorich33/richy-dify-mysql-aiops
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=richy-mcp
+Group=richy-mcp
+WorkingDirectory=/opt/richy-mysql-mcp
+EnvironmentFile=/opt/richy-mysql-mcp/.env
+ExecStart=/opt/richy-mysql-mcp/.venv/bin/python -m mysql_mcp_server.server
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/richy-mysql-mcp
+
+[Install]
+WantedBy=multi-user.target

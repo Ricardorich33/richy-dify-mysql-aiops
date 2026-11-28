@@ -1,0 +1,58 @@
+name: richy-dify-mysql-aiops
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: richy-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: richy_ops
+      MYSQL_APP_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+      TZ: Asia/Shanghai
+    ports:
+      - "${MYSQL_BIND_ADDRESS:-127.0.0.1}:${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - richy_mysql_data:/var/lib/mysql
+      - ./db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks:
+      - richy-aiops
+
+  mysql-mcp:
+    build:
+      context: ./mcp
+    container_name: richy-mysql-mcp
+    restart: unless-stopped
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: richy_mcp
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+      MYSQL_DATABASE: richy_ops
+      MYSQL_READ_QUERY_LIMIT: ${MCP_READ_QUERY_LIMIT:-1000}
+      MCP_TRANSPORT: sse
+      MCP_SSE_HOST: 0.0.0.0
+      MCP_SSE_PORT: 8081
+      MCP_SSE_ALLOWED_HOSTS: ${MCP_SSE_ALLOWED_HOSTS:-localhost:*,127.0.0.1:*,richy-mysql-mcp:*,host.docker.internal:*}
+      TZ: Asia/Shanghai
+    ports:
+      - "${MCP_SSE_BIND_ADDRESS:-0.0.0.0}:${MCP_SSE_PORT:-8081}:8081"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - richy-aiops
+
+networks:
+  richy-aiops:
+    name: richy-aiops
+
+volumes:
+  richy_mysql_data:
+    name: richy_mysql_data

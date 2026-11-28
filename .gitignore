@@ -1,0 +1,12 @@
+.env
+*.env.local
+*.log
+__pycache__/
+*.py[cod]
+.venv/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+mysql-data/
+tmp/
