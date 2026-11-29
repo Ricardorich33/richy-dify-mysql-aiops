@@ -1,6 +1,6 @@
 # Richy MySQL Ops Agent
 
-基于 Dify、MySQL MCP 与 MySQL 构建的数据库运维智能体。项目把自然语言运维请求转换为受控的数据库探查、SQL 生成、执行确认和结果总结流程，适合作为 AIOps 实践、课程项目或面试作品。
+基于 Dify、MySQL MCP 与 MySQL 构建的数据库运维智能体.项目把自然语言运维请求转换为受控的数据库探查、SQL 生成、执行确认和结果总结流程.
 
 ![Richy MySQL Ops Agent 架构图](assets/architecture.svg)
 
