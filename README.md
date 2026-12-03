@@ -124,6 +124,10 @@ sudo systemctl status richy-mysql-mcp
 └── README.md
 ```
 
+## 延伸阅读
+
+- [HAProxy 学习笔记](docs/haproxy-learning-guide.md)：从 frontend/backend、健康检查和负载算法，到 TLS、平滑重载、高可用及 MySQL TCP 代理。
+
 ## 开发与验证
 
 ```bash
