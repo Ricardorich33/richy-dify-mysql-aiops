@@ -1,6 +1,11 @@
 # Richy MySQL Ops Agent
 
-基于 Dify、MySQL MCP 与 MySQL 构建的数据库运维智能体.项目把自然语言运维请求转换为受控的数据库探查、SQL 生成、执行确认和结果总结流程.
+[![CI](https://github.com/Ricardorich33/richy-dify-mysql-aiops/actions/workflows/ci.yml/badge.svg)](https://github.com/Ricardorich33/richy-dify-mysql-aiops/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+基于 Dify、MySQL MCP 与 MySQL 构建的数据库运维智能体参考实现。项目把自然语言运维请求转换为数据库探查、SQL 生成、执行确认和结果总结流程。
+
+项目重点不是“让模型直接访问数据库”，而是通过 MCP 收敛数据库工具、使用最小权限账号，并在 Agent 流程中要求读写分级和写操作确认。
 
 ![Richy MySQL Ops Agent 架构图](assets/architecture.svg)
 
@@ -8,11 +13,15 @@
 
 - 通过 MySQL MCP 暴露 `get_schema_info`、`get_table_sample`、`execute_sql` 三类工具。
 - 在 Dify 中创建具备工具调用能力的 MySQL 运维 Agent。
-- 自动探查表结构，减少模型猜测字段名导致的错误 SQL。
-- 将查询与写操作分级处理：只读查询可直接执行，写入操作必须二次确认。
-- 默认限制查询条数，隐藏敏感字段，并阻止高危 SQL。
+- 要求先探查表结构，减少模型猜测字段名导致的错误 SQL。
+- 在 Agent 提示词中区分只读查询和写操作，写操作必须展示 SQL 并等待确认。
+- 在 Agent 提示词中限制查询行数、敏感字段输出和高危 SQL。
 - 提供 Docker Compose 和 Rocky Linux systemd 两种部署方式。
-- 内置可复现的用户表和运维审计数据。
+- 内置用户表、运维审计数据、验收脚本和可复现的演示流程。
+- 使用独立文档入口组织部署、接入、设计和扩展资料。
+
+> [!IMPORTANT]
+> SQL 安全规则主要由 Agent 提示词和数据库最小权限共同约束。本项目适合内网演示和方案验证，不应把默认配置直接暴露到公网。生产环境加固要求见 [SECURITY.md](SECURITY.md)。
 
 ## 架构
 
@@ -69,6 +78,17 @@ mysql -h 127.0.0.1 -u richy_mcp -p richy_ops -e "SELECT username, status FROM us
 
 详细步骤见 [Dify 配置指南](docs/dify-setup.md)。
 
+## 文档导航
+
+| 目标 | 文档 |
+| --- | --- |
+| 查看全部文档和目录约定 | [文档导航](docs/README.md) |
+| 部署 MySQL、MCP 和 systemd 服务 | [部署手册](docs/deployment.md) |
+| 在 Dify 中添加 MCP 并创建 Agent | [Dify 配置指南](docs/dify-setup.md) |
+| 了解设计取舍和演示表达 | [项目说明](docs/project-notes.md) |
+| 查看安全边界和生产建议 | [安全说明](SECURITY.md) |
+| 阅读 HAProxy 扩展笔记 | [HAProxy 学习笔记](docs/notes/haproxy-learning-guide.md) |
+
 ## 示例问题
 
 ```text
@@ -103,37 +123,50 @@ sudo systemctl status richy-mysql-mcp
 ## 安全设计
 
 - `richy_mcp` 仅授予业务数据库所需的 `SELECT`、`INSERT`、`UPDATE` 权限。
-- 只读查询默认加 `LIMIT`，写操作必须先展示 SQL 并等待用户明确确认。
-- 拒绝 `DROP`、`TRUNCATE`、无 `WHERE` 的 `DELETE` 和 `UPDATE`。
-- 手机号、身份证号、邮箱等敏感字段在默认输出中脱敏。
+- Agent 提示词要求只读查询默认加 `LIMIT`，写操作先展示 SQL 并等待用户明确确认。
+- Agent 提示词拒绝 `DROP`、`TRUNCATE`、无 `WHERE` 的 `DELETE` 和 `UPDATE`。
+- Agent 提示词要求手机号、身份证号、邮箱等敏感字段在输出中脱敏。
 - `.env`、真实密码和数据库数据卷不会进入版本库。
+- MCP 默认监听 `0.0.0.0:8081` 且未内置用户认证，必须通过防火墙、内网或认证网关限制访问。
+
+需要特别区分“提示词约束”和“代理层强制校验”。当前实现没有在 MCP 前面增加独立 SQL 策略引擎，因此生产环境应补充网关鉴权、SQL 审计、审批流和行列级授权，详见 [安全说明](SECURITY.md)。
 
 ## 项目结构
 
 ```text
 .
+├── .github/workflows/      # CI 校验
 ├── assets/                 # 架构图
-├── db/                     # 表结构与演示数据
+├── db/                     # 自动初始化脚本、表结构与演示数据
+│   └── manual/             # 已有 MySQL 实例使用的人工初始化脚本
 ├── deploy/                 # systemd 与裸机安装脚本
-├── docs/                   # 部署、Dify 配置和项目说明
+├── docs/                   # 文档入口、部署、接入与设计说明
+│   └── notes/              # 与运行无直接关系的扩展笔记
 ├── mcp/                    # MySQL MCP 容器
 ├── prompts/                # Dify Agent 系统提示词
-├── scripts/                # 数据库初始化 SQL
+├── scripts/                # 仓库验证脚本
 ├── tests/                  # 仓库结构与配置检查
 ├── docker-compose.yml
+├── SECURITY.md
 └── README.md
 ```
-
-## 延伸阅读
-
-- [HAProxy 学习笔记](docs/haproxy-learning-guide.md)：从 frontend/backend、健康检查和负载算法，到 TLS、平滑重载、高可用及 MySQL TCP 代理。
 
 ## 开发与验证
 
 ```bash
 python -m unittest discover -s tests -v
+bash -n deploy/install-mcp.sh
+bash -n db/00-app-user.sh
 docker compose config
 ```
+
+也可以运行统一检查脚本：
+
+```bash
+bash scripts/verify.sh
+```
+
+CI 会执行仓库结构测试、Shell 语法检查和 Docker Compose 配置校验。
 
 ## License
 
