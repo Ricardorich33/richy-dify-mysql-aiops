@@ -87,6 +87,7 @@ mysql -h 127.0.0.1 -u richy_mcp -p richy_ops -e "SELECT username, status FROM us
 | 在 Dify 中添加 MCP 并创建 Agent | [Dify 配置指南](docs/dify-setup.md) |
 | 了解设计取舍和演示表达 | [项目说明](docs/project-notes.md) |
 | 查看安全边界和生产建议 | [安全说明](SECURITY.md) |
+| 部署 HTTP/HTTPS HAProxy 入口 | [HAProxy 部署模板](docs/haproxy-deployment-template.md) |
 | 阅读 HAProxy 扩展笔记 | [HAProxy 学习笔记](docs/notes/haproxy-learning-guide.md) |
 
 ## 示例问题

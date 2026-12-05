@@ -24,6 +24,7 @@ README 负责快速理解和启动项目；本页负责把部署、配置、设�
 
 | 文档 | 说明 |
 | --- | --- |
+| [HAProxy 部署模板](haproxy-deployment-template.md) | HTTP/HTTPS 入口、健康检查、TLS、Keepalived 和 MySQL TCP 代理部署骨架 |
 | [HAProxy 学习笔记](notes/haproxy-learning-guide.md) | 四层/七层代理、健康检查、高可用与 MySQL TCP 代理；属于扩展阅读，不是运行依赖 |
 
 ## 维护约定
